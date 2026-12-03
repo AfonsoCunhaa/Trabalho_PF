@@ -88,6 +88,8 @@ Alguns exemplos:
 
 
 
+
+
  2. Pilotos e equipas:
     
         mostrarResultadosPiloto 1 corridasTeste resultadosTeste
@@ -102,17 +104,23 @@ Alguns exemplos:
 
 
 
+
+
  3. Classificações e corridas:
       
         mostrarClassificacaoPilotos pilotosTeste resultadosTeste
 
         mostrarClassificacaoEquipas equipasTeste resultadosTeste
 
-        mostrarClassificacaoCorrida 1 corridasTeste pilotosTeste resultadosTeste     mostrarVencedoresCorridas corridasTeste pilotosTeste resultadosTeste
+        mostrarClassificacaoCorrida 1 corridasTeste pilotosTeste resultadosTeste
+
+        mostrarVencedoresCorridas corridasTeste pilotosTeste resultadosTeste
  
 
 
- 4. Registo de elementos:
+
+
+ 5. Registo de elementos:
 
 Piloto:
 
