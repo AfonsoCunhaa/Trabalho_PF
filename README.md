@@ -80,7 +80,7 @@ Para disponibilizar as funções e os dados de teste:
 
 Alguns exemplos:
 
- 1. Informação geral:
+ I. Informação geral:
       
 mostrarCabecalho "GESTÃO DE FORMULA 1"
 mostrarCalendario corridasTeste
@@ -88,7 +88,7 @@ mostrarTotalCorridas corridasTeste
 
 
 
- 2. Pilotos e equipas:
+ II. Pilotos e equipas:
       
 mostrarResultadosPiloto 1 corridasTeste resultadosTeste
 mostrarEstatisticasPiloto 1 pilotosTeste resultadosTeste
@@ -98,7 +98,7 @@ mostrarPontosEquipa 1 equipasTeste resultadosTeste
 
 
 
- 3. Classificações e corridas:
+ III. Classificações e corridas:
       
 mostrarClassificacaoPilotos pilotosTeste resultadosTeste
 mostrarClassificacaoEquipas equipasTeste resultadosTeste
@@ -107,7 +107,7 @@ mostrarVencedoresCorridas corridasTeste pilotosTeste resultadosTeste
 
 
 
- 4. Registo de elementos:
+ IV. Registo de elementos:
 
 Piloto:
    mostrarRegistoPiloto (registarPiloto (Piloto 23 "Novo Piloto" "Portugal" 99) pilotosTeste)
