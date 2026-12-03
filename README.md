@@ -83,14 +83,16 @@ Alguns exemplos:
  1. Informação geral:
     
         mostrarCabecalho "GESTÃO DE FORMULA 1"
+    
         mostrarCalendario corridasTeste
+
         mostrarTotalCorridas corridasTeste
 
 
 
 
 
- 2. Pilotos e equipas:
+ 3. Pilotos e equipas:
     
         mostrarResultadosPiloto 1 corridasTeste resultadosTeste
     
@@ -106,7 +108,7 @@ Alguns exemplos:
 
 
 
- 3. Classificações e corridas:
+ 4. Classificações e corridas:
       
         mostrarClassificacaoPilotos pilotosTeste resultadosTeste
 
