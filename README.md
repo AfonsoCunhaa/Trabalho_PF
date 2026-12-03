@@ -89,20 +89,29 @@ mostrarTotalCorridas corridasTeste
 
 
  II. Pilotos e equipas:
+
       
 mostrarResultadosPiloto 1 corridasTeste resultadosTeste
+
 mostrarEstatisticasPiloto 1 pilotosTeste resultadosTeste
+
 mostrarPontosPiloto 1 pilotosTeste resultadosTeste
+
 mostrarPilotosEquipa 1 equipasTeste pilotosTeste
+
 mostrarPontosEquipa 1 equipasTeste resultadosTeste
 
 
 
  III. Classificações e corridas:
       
+
 mostrarClassificacaoPilotos pilotosTeste resultadosTeste
+
 mostrarClassificacaoEquipas equipasTeste resultadosTeste
+
 mostrarClassificacaoCorrida 1 corridasTeste pilotosTeste resultadosTeste
+
 mostrarVencedoresCorridas corridasTeste pilotosTeste resultadosTeste
 
 
@@ -110,17 +119,21 @@ mostrarVencedoresCorridas corridasTeste pilotosTeste resultadosTeste
  IV. Registo de elementos:
 
 Piloto:
+
    mostrarRegistoPiloto (registarPiloto (Piloto 23 "Novo Piloto" "Portugal" 99) pilotosTeste)
 
 
 Equipa:
+   
    mostrarRegistoEquipa (registarEquipa (Equipa 12 "Nova Equipa" "Portugal" []) pilotosTeste equipasTeste)
 
 
 Corrida:
+   
    mostrarRegistoCorrida (registarCorrida (Corrida 7 "Grande Prémio de Portugal" "Portimão" "Portugal" 7) corridasTeste)
 
 
 Resultado:
+   
    mostrarRegistoResultado (registarResultado (Resultado 23 1 23 0 Terminou)(pilotosTeste ++ [Piloto 23 "Novo Piloto" "Portugal" 99])corridasTeste resultadosTeste)
 
