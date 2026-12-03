@@ -4,21 +4,52 @@ module Model where
 --Define os tipos de dados que vamos utilizar no projeto.
 
 ---------------------------------------------------------------------------------------
---Nota: ainda não é possível associar um piloto a uma equipa (talvez mais tarde).
---      este ficheiro podem vir a sofrer alterações com o desenrolar das fases do projeto.
---------------------------------------------------------------------------------
+
+--Organização do ficheiro:
+-- 1º - Identificadores e estado de corrida
+-- 2º - Tipos de dados: Piloto, Equipa, Corrida e Resultado
+
+---------------------------------------------------------------------------------------
+
+--Nota Base: este ficheiro podem vir a sofrer alterações com o desenrolar das fases do projeto.
+
+---------------------------------------------------------------------------------------
 
 
+-- 1º - Identificadores e estado de corrida:
+
+--Identificadores
+type PilotoId = Int
+type EquipaId = Int
+type CorridaId = Int
+
+
+-- Estado de um piloto numa corrida
+data EstadoCorrida = Terminou | Abandonou | Desqualificado
+    deriving (Show, Eq)
+
+
+---------------------------------------------------------------------------------------
+
+--Notas da próxima parte:  
+--        -Não associamos a equipa a um piloto, apenas um piloto a uma equipa para 
+--      não criar inconsistências
+--        -Equipa guarda os IDs dos seus pilotos.
+--        -Resultado guarda o ID do piloto, o ID da corrida e o estado da corrida
+
+---------------------------------------------------------------------------------------
+
+
+-- 2º - TIPOS:
 
 
 --Tipo Piloto
 
 data Piloto = Piloto
-    { nomepiloto :: String
+    { idPiloto :: PilotoId
+    , nomePiloto :: String
     , nacionalidade :: String
-    , numeropiloto :: Int
-    , equipapiloto :: String
-    , pontospiloto :: Int
+    , numeroPiloto :: Int
     } deriving (Show, Eq)
 
 
@@ -26,9 +57,10 @@ data Piloto = Piloto
 --Tipo Equipa
 
 data Equipa = Equipa
-    { nomeequipa :: String
-    , paisequipa :: String
-    , pontosequipa :: Int
+    { idEquipa :: EquipaId
+    , nomeEquipa :: String
+    , paisEquipa :: String
+    , pilotosEquipa :: [PilotoId]
     } deriving (Show, Eq)
 
 
@@ -36,7 +68,8 @@ data Equipa = Equipa
 --Tipo Corrida
 
 data Corrida = Corrida
-    { nomeCorrida :: String
+    { idCorrida :: CorridaId
+    , nomeCorrida :: String
     , circuito :: String
     , paisCorrida :: String
     , numeroRonda :: Int
@@ -46,9 +79,9 @@ data Corrida = Corrida
 --Tipo Resultado
 
 data Resultado = Resultado
-    { nomepilotoresultado :: String
-    , nomecorridaresultado :: String
-    , posicaofinal :: Int
-    , pontosobtidos :: Int
+    { pilotoResultado :: PilotoId
+    , corridaResultado :: CorridaId
+    , posicaoFinal :: Int
+    , pontosObtidos :: Int
+    , estadoResultado :: EstadoCorrida
     } deriving (Show, Eq)
-
