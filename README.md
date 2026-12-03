@@ -58,7 +58,7 @@ Os dados permitem testar diferentes situações, incluindo vitórias, pódios, a
 - É necessário ter o compilador GHC instalado.
 Para verificar se todos os módulos compilam corretamente, executar no terminal, ainda ANTES DE ENTRAR NO GHCI:
 
-    ghc -fno-code Model.hs Domain.hs TestData.hs Registration.hs DisplayDom.hs DisplayReg.hs
+      ghc -fno-code Model.hs Domain.hs TestData.hs Registration.hs DisplayDom.hs DisplayReg.hs
 
 ------------------------------------------------------------------------------------------
 
@@ -80,60 +80,56 @@ Para disponibilizar as funções e os dados de teste:
 
 Alguns exemplos:
 
- I. Informação geral:
+ 1. Informação geral:
+    
+        mostrarCabecalho "GESTÃO DE FORMULA 1"
+        mostrarCalendario corridasTeste
+        mostrarTotalCorridas corridasTeste
+
+
+
+ 2. Pilotos e equipas:
+    
+        mostrarResultadosPiloto 1 corridasTeste resultadosTeste
+    
+        mostrarEstatisticasPiloto 1 pilotosTeste resultadosTeste
+
+        mostrarPontosPiloto 1 pilotosTeste resultadosTeste
+
+        mostrarPilotosEquipa 1 equipasTeste pilotosTeste
+
+        mostrarPontosEquipa 1 equipasTeste resultadosTeste
+
+
+
+ 3. Classificações e corridas:
       
-mostrarCabecalho "GESTÃO DE FORMULA 1"
-mostrarCalendario corridasTeste
-mostrarTotalCorridas corridasTeste
+        mostrarClassificacaoPilotos pilotosTeste resultadosTeste
+
+        mostrarClassificacaoEquipas equipasTeste resultadosTeste
+
+        mostrarClassificacaoCorrida 1 corridasTeste pilotosTeste resultadosTeste     mostrarVencedoresCorridas corridasTeste pilotosTeste resultadosTeste
+ 
 
 
-
- II. Pilotos e equipas:
-
-      
-mostrarResultadosPiloto 1 corridasTeste resultadosTeste
-
-mostrarEstatisticasPiloto 1 pilotosTeste resultadosTeste
-
-mostrarPontosPiloto 1 pilotosTeste resultadosTeste
-
-mostrarPilotosEquipa 1 equipasTeste pilotosTeste
-
-mostrarPontosEquipa 1 equipasTeste resultadosTeste
-
-
-
- III. Classificações e corridas:
-      
-
-mostrarClassificacaoPilotos pilotosTeste resultadosTeste
-
-mostrarClassificacaoEquipas equipasTeste resultadosTeste
-
-mostrarClassificacaoCorrida 1 corridasTeste pilotosTeste resultadosTeste
-
-mostrarVencedoresCorridas corridasTeste pilotosTeste resultadosTeste
-
-
-
- IV. Registo de elementos:
+ 4. Registo de elementos:
 
 Piloto:
 
-   mostrarRegistoPiloto (registarPiloto (Piloto 23 "Novo Piloto" "Portugal" 99) pilotosTeste)
+    mostrarRegistoPiloto (registarPiloto (Piloto 23 "Novo Piloto" "Portugal" 99) pilotosTeste)
 
 
 Equipa:
    
-   mostrarRegistoEquipa (registarEquipa (Equipa 12 "Nova Equipa" "Portugal" []) pilotosTeste equipasTeste)
+    mostrarRegistoEquipa (registarEquipa (Equipa 12 "Nova Equipa" "Portugal" []) pilotosTeste equipasTeste)
 
 
 Corrida:
    
-   mostrarRegistoCorrida (registarCorrida (Corrida 7 "Grande Prémio de Portugal" "Portimão" "Portugal" 7) corridasTeste)
+    mostrarRegistoCorrida (registarCorrida (Corrida 7 "Grande Prémio de Portugal" "Portimão" "Portugal" 7) corridasTeste)
 
 
 Resultado:
-   
-   mostrarRegistoResultado (registarResultado (Resultado 23 1 23 0 Terminou)(pilotosTeste ++ [Piloto 23 "Novo Piloto" "Portugal" 99])corridasTeste resultadosTeste)
+
+    mostrarRegistoResultado (registarResultado (Resultado 23 1 23 0 Terminou)(pilotosTeste ++ [Piloto 23 "Novo Piloto" "Portugal" 99])corridasTeste resultadosTeste)
 
