@@ -1,191 +1,320 @@
+
 module Domain where
 
 import Model
 
---Para criar funcoes
---Contem as funcoes que trabalham com os dados e executam as regras do projeto.
---Por Exemplo: calcular pontos, ordenar pilotos por classificacao, 
---calcular estatisticas, filtrar resultados.
+import Data.List (sortOn)
+
+--Para criar funções que trabalham com os dados e executam as regras do projeto.
+--Funções de consulta, cálculo e estatísticas
+
+---------------------------------------------------------------------------------------
+
+--Organização do ficheiro:
+
+--       1 - FUNÇÕES BASE:
+--                 1.1 - Funções relativas ao tipo Piloto
+--                 1.2 - Funções relativas ao tipo Equipa
+--                 1.3 - Funções relativas ao tipo Corrida
+--                 1.4 - Funções relativas ao tipo Resultado
+--       2 - FUNÇÕES CHAVE:
+--                 2.1 - Funções que calculam média de pontos por corrida de pilotos e equipas
+--                 2.2 - Funções que apresentam todos os resultados de piloto e equipas
+--                 2.3 - Funções que apresentam tabela de classificação de pilotos e equipas    
+
+---------------------------------------------------------------------------------------
+
+--Nota Base: este ficheiro podem vir a sofrer alterações com o desenrolar das fases do projeto.
+
+---------------------------------------------------------------------------------------
+
+-- Notas iniciais:
+--
+--         -Existem funções relativas aos 4 tipos de dados: Piloto, Equipa, Corrida e Resultado.
+--
+--         -Algumas delas serão mais úteis/importantes do que outras na versão final do projeto,
+--   sendo que nesta segunda etapa, o objetivo foi adaptá-las de acordo com a proposta de implementação da respetiva etapa do projeto
+--
+--         -Algumas funções são de contagem, outras de verificação, outras de cálculo, etc.
+--
+--         -Nesta segunda etapa passámos de 20 a 25 funções, removendo uma do tipo Piloto, adaptando todas as outras de acordo 
+--   com a proposta da etapa, e adicionando 6 novas funções no final do ficheiro, estas de acordo com as 
+--   sugestões dos docentes após revisão da 1ª etapa.
+
+
 
 -------------------------------------------------------------------------------------
 
---Existem funções relativas aos 4 tipos de dados: Piloto, Equipa, Corrida e Resultado.
+-- 1 - FUNÇÕES BASE
 
---Algumas delas serão mais úteis/importantes do que outras na versão final do projeto,
---sendo que o objetivo deeste ficheiro para a primeira fase é ter diversas funções que se 
---estruturam de forma diferente.
+--Funcoes relativas ao tipo Piloto (6)
 
---Algumas funções são de contagem, outras de verificação, outras de cálculo, etc.
-
---Este ficheiro podem vir a sofrer alterações com o desenrolar das fases do projeto
-
--------------------------------------------------------------------------------------
-
---Funcoes relativas ao tipo Piloto (7)
+--Em 1 3 e 5, ficou pid e eid pois são os IDs do piloto e da equipa, respetivamente,
+--pois apenas ID já é uma função que já existe no Haskell
 
 
---(1)Funcao para devolver pontos de um piloto.
-obterPontos :: Piloto -> Int 
-obterPontos piloto = pontospiloto piloto
+-- (1) Funcao para calcular os pontos de um piloto
+obterPontos :: PilotoId -> [Resultado] -> Int
+obterPontos pid resultados =
+    foldr (\r total ->
+        if pilotoResultado r == pid
+        then pontosObtidos r + total
+        else total) 0 resultados
 
 
---(2)Funcao que devolve o numero de pilotos numa lista.
-contarPilotos :: [Piloto] -> Int 
-contarPilotos [] = 0 
-contarPilotos (x:xs) = 1 + contarPilotos xs
+-- (2) Funcao que devolve o numero de pilotos numa lista
+contarPilotos :: [Piloto] -> Int
+contarPilotos = length
 
 
---(3)Funcao que conta os pilotos de uma equipa
-contarPilotosEquipa :: String -> [Piloto] -> Int
-contarPilotosEquipa equipa [] = 0
-contarPilotosEquipa equipa (x:xs)
-    | equipapiloto x == equipa = 1 + contarPilotosEquipa equipa xs
-    | otherwise = contarPilotosEquipa equipa xs
+-- (3) Funcao que conta os pilotos de uma equipa
+contarPilotosEquipa :: EquipaId -> [Equipa] -> Int
+contarPilotosEquipa eid equipas =
+    sum (map (length . pilotosEquipa)
+        (filter ((== eid) . idEquipa) equipas))
 
 
---(4)Funcao que conta os pilotos com mais de zero pontos
-contarPilotosComPontos :: [Piloto] -> Int
-contarPilotosComPontos [] = 0
-contarPilotosComPontos (x:xs)
-    | obterPontos x > 0 = 1 + contarPilotosComPontos xs
-    | otherwise = contarPilotosComPontos xs
+-- (4) Funcao que conta os pilotos com mais de zero pontos
+contarPilotosComPontos :: [Piloto] -> [Resultado] -> Int
+contarPilotosComPontos pilotos resultados =
+    length (filter (\p -> obterPontos (idPiloto p) resultados > 0) pilotos)
 
 
---(5)Funcao para procurar piloto por nome
-existePiloto :: String -> [Piloto] -> Bool
-existePiloto nome [] = False
-existePiloto nome (x:xs)
-    | nomepiloto x == nome = True
-    | otherwise = existePiloto nome xs
+-- (5) Funcao para procurar piloto por ID
+procurarPiloto :: PilotoId -> [Piloto] -> Maybe Piloto
+procurarPiloto _ [] = Nothing
+procurarPiloto pid (x:xs)
+    | idPiloto x == pid = Just x
+    | otherwise = procurarPiloto pid xs
 
-
---(6)Funcao para contar quantos pilotos de uma determinada nacionalidade existem
+-- (6) Funcao para contar pilotos de uma determinada nacionalidade
 contarPilotosNacionalidade :: String -> [Piloto] -> Int
-contarPilotosNacionalidade pais [] = 0
-contarPilotosNacionalidade pais (x:xs)
-    | nacionalidade x == pais = 1 + contarPilotosNacionalidade pais xs
-    | otherwise = contarPilotosNacionalidade pais xs
+contarPilotosNacionalidade pais pilotos =
+    length (filter ((== pais) . nacionalidade) pilotos)
     
-
---(7)Funcao para calcular o total de pontos de um determinado piloto
-pontosTotaisPiloto :: String -> [Resultado] -> Int
-pontosTotaisPiloto nome [] = 0
-pontosTotaisPiloto nome (x:xs)
-    | nomepilotoresultado x == nome = pontosobtidos x + pontosTotaisPiloto nome xs
-    | otherwise = pontosTotaisPiloto nome xs
 
 
 
 
 ---------------------------------------------------------------------------------------
 
+
 --Funcoes relativas ao tipo Equipa (4)
 
 
---(8)Funcao para contar o numero de equipas
+-- (7) Funcao que devolve o numero de equipas
 contarEquipas :: [Equipa] -> Int
-contarEquipas [] = 0
-contarEquipas (x:xs) = 1 + contarEquipas xs
+contarEquipas = length
+
+-- (8) Funcao que calcula os pontos totais das equipas
+totalPontosEquipas :: [Equipa] -> [Resultado] -> Int
+totalPontosEquipas equipas resultados =
+    sum (map (\e ->
+        sum (map (\pid -> obterPontos pid resultados) (pilotosEquipa e))
+        ) equipas)
 
 
---(9)Funcao para calcular o total de pontos de todas as equipas
-totalPontosEquipas :: [Equipa] -> Int
-totalPontosEquipas [] = 0
-totalPontosEquipas (x:xs) = pontosequipa x + totalPontosEquipas xs
-
-
---(10)Funcao para contar o numero de equipas de um determinado pais
+-- (9) Funcao que conta as equipas de um determinado pais
 contarEquipasPais :: String -> [Equipa] -> Int
-contarEquipasPais pais [] = 0
-contarEquipasPais pais (x:xs)
-    | paisequipa x == pais = 1 + contarEquipasPais pais xs
-    | otherwise = contarEquipasPais pais xs
+contarEquipasPais pais equipas =
+    length (filter ((== pais) . paisEquipa) equipas)
 
 
---(11)Funcao para verificar se uma equipa existe
-existeEquipa :: String -> [Equipa] -> Bool
-existeEquipa nome [] = False
-existeEquipa nome (x:xs)
-    | nomeequipa x == nome = True
-    | otherwise = existeEquipa nome xs
+-- (10) Funcao para procurar equipa por ID
+procurarEquipa :: EquipaId -> [Equipa] -> Maybe Equipa
+procurarEquipa _ [] = Nothing
+procurarEquipa eid (x:xs)
+    | idEquipa x == eid = Just x
+    | otherwise = procurarEquipa eid xs
 
 
 
 
 -----------------------------------------------------------------------------
 
+
 --Funcoes relativas ao tipo Corrida (3)
 
 
---(12)Funcao para contar o numero de corridas
+-- (11) Funcao que devolve o numero de corridas
 contarCorridas :: [Corrida] -> Int
-contarCorridas [] = 0
-contarCorridas (x:xs) = 1 + contarCorridas xs
+contarCorridas = length
 
 
---(13)Funcao para contar o numero de corridas de um determinado pais
+-- (12) Funcao que conta as corridas de um determinado pais
 contarCorridasPais :: String -> [Corrida] -> Int
-contarCorridasPais pais [] = 0
-contarCorridasPais pais (x:xs)
-    | paisCorrida x == pais = 1 + contarCorridasPais pais xs
-    | otherwise = contarCorridasPais pais xs
+contarCorridasPais pais corridas =
+    length (filter ((== pais) . paisCorrida) corridas)
 
-
---(14)Funcao para verificar se uma corrida existe
-existeCorrida :: String -> [Corrida] -> Bool
-existeCorrida nome [] = False
-existeCorrida nome (x:xs)
-    | nomeCorrida x == nome = True
-    | otherwise = existeCorrida nome xs
+-- (13) Funcao para procurar corrida por ID
+procurarCorrida :: CorridaId -> [Corrida] -> Maybe Corrida
+procurarCorrida _ [] = Nothing
+procurarCorrida cid (x:xs)
+    | idCorrida x == cid = Just x
+    | otherwise = procurarCorrida cid xs
 
 
 
 
 ------------------------------------------------------------------------------
 
+
 --Funcoes relativas ao tipo Resultado (6)
 
 
---(15)Funcao que calcula todos os pontos de todos os pilotos
-totalPontosPilotos :: [Piloto] -> Int 
-totalPontosPilotos [] = 0 
-totalPontosPilotos (x:xs) = obterPontos x + totalPontosPilotos xs
+-- (14) Funcao que calcula os pontos totais de todos os pilotos
+totalPontosPilotos :: [Piloto] -> [Resultado] -> Int
+totalPontosPilotos pilotos resultados =
+    sum (map (\p -> obterPontos (idPiloto p) resultados) pilotos)
 
 
---(16)Funcao para contar o numero de resultados
+-- (15) Funcao que devolve o numero de resultados
 contarResultados :: [Resultado] -> Int
-contarResultados [] = 0
-contarResultados (x:xs) = 1 + contarResultados xs
+contarResultados = length
 
 
---(17)Funcao para calcular o total de pontos de todos os resultados
+-- (16) Funcao que calcula os pontos totais dos resultados
 totalPontosResultados :: [Resultado] -> Int
-totalPontosResultados [] = 0
-totalPontosResultados (x:xs) = pontosobtidos x + totalPontosResultados xs
+totalPontosResultados resultados =
+    sum (map pontosObtidos resultados)
 
---(18)Funcao para contar o numero de vitorias de um determinado piloto
-contarVitorias :: String -> [Resultado] -> Int
-contarVitorias nome [] = 0
-contarVitorias nome (x:xs)
-    | nomepilotoresultado x == nome && posicaofinal x == 1 = 1 + contarVitorias nome xs
-    | otherwise = contarVitorias nome xs
-
-
---(19)Funcao para contar o numero de pódios de um determinado piloto
-contarPodios :: String -> [Resultado] -> Int
-contarPodios nome [] = 0
-contarPodios nome (x:xs)
-    | nomepilotoresultado x == nome && posicaofinal x <= 3 = 1 + contarPodios nome xs
-    | otherwise = contarPodios nome xs
+-- (17) Funcao que conta as vitorias de um piloto
+contarVitorias :: PilotoId -> [Resultado] -> Int
+contarVitorias pid resultados =
+    length (filter (\r ->
+        pilotoResultado r == pid && posicaoFinal r == 1
+        ) resultados)
 
 
---(20)Funcao para contar o numero de corridas de um determinado piloto
-contarCorridasPiloto :: String -> [Resultado] -> Int
-contarCorridasPiloto nome [] = 0
-contarCorridasPiloto nome (x:xs)
-    | nomepilotoresultado x == nome = 1 + contarCorridasPiloto nome xs
-    | otherwise = contarCorridasPiloto nome xs
+-- (18) Funcao que conta os podios de um piloto
+contarPodios :: PilotoId -> [Resultado] -> Int
+contarPodios pid resultados =
+    length (filter (\r ->
+        pilotoResultado r == pid && posicaoFinal r >= 1 && posicaoFinal r <= 3
+        ) resultados)
 
 
+-- (19) Funcao que conta o numero de corridas de um piloto
+contarCorridasPiloto :: PilotoId -> [Resultado] -> Int
+contarCorridasPiloto pid resultados =
+    length (filter ((== pid) . pilotoResultado) resultados)
+
+
+
+------------------------------------------------------------------------------
+
+-- 2 - FUNÇÕES CHAVE:
+
+
+-- (1) Funções que calculam média de pontos por corrida de pilotos e equipas
+
+--Pilotos / (n20) 
+mediaPontosPiloto :: PilotoId -> [Resultado] -> Maybe Double
+mediaPontosPiloto pid resultados
+    | corridas == 0 = Nothing
+    | otherwise =
+        Just (fromIntegral (obterPontos pid resultados) / fromIntegral corridas)
+    where
+        corridas = contarCorridasPiloto pid resultados
+
+
+--Equipas / (n21)
+mediaPontosEquipa :: EquipaId -> [Equipa] -> [Resultado] -> Maybe Double
+mediaPontosEquipa eid equipas resultados =
+    case procurarEquipa eid equipas of
+        Nothing -> Nothing
+        Just equipa
+            | corridas == 0 -> Nothing
+            | otherwise ->
+                Just (fromIntegral pontos / fromIntegral corridas)
+            where
+                pontos = sum (map (\pid -> obterPontos pid resultados) (pilotosEquipa equipa))
+                corridas = length (filter (\r -> pilotoResultado r `elem` pilotosEquipa equipa) resultados)
+
+
+
+
+
+
+
+-- (2) Funções que apresentam todos os resultados de piloto e equipas
+
+--Pilotos / (n22)
+resultadosPiloto :: PilotoId -> [Resultado] -> [Resultado]
+resultadosPiloto pid resultados =
+    filter ((== pid) . pilotoResultado) resultados
+
+
+--Equipas / (n23)
+resultadosEquipa :: EquipaId -> [Equipa] -> [Resultado] -> Maybe [Resultado]
+resultadosEquipa eid equipas resultados =
+    case procurarEquipa eid equipas of
+        Nothing -> Nothing
+        Just equipa ->
+            Just (filter (\r ->
+                pilotoResultado r `elem` pilotosEquipa equipa
+                ) resultados)
+
+
+
+
+
+
+
+-- (3) Funções que apresentam tabela de classificação de pilotos e equipas
+
+-- Contar o numero de vezes que uma classificacao foi alcancada para efeitos de desempate
+criterioDesempate :: [Resultado] -> [Int]
+criterioDesempate resultados =
+    map contarPosicao [1..maximoPosicao]
+    where
+        maximoPosicao = maximum (0 : map posicaoFinal resultados)
+
+        contarPosicao posicao =
+            length (filter (\r ->
+                posicaoFinal r == posicao &&
+                estadoResultado r /= Desqualificado
+                ) resultados)
+
+
+
+--Pilotos / (n24)
+classificacaoPilotos :: [Piloto] -> [Resultado] -> [(Piloto, Int)]
+classificacaoPilotos pilotos resultados =
+    map (\(p, pontos, _) -> (p, pontos)) $
+        sortOn (\(_, pontos, desempate) ->
+            (negate pontos, map negate desempate)) $
+                map (\p ->
+                    let resultadosPiloto =
+                            filter (\r ->
+                                pilotoResultado r == idPiloto p
+                                ) resultados
+                    in
+                        (p,
+                         obterPontos (idPiloto p) resultados,
+                         criterioDesempate resultadosPiloto)
+                    ) pilotos
+
+
+
+--Equipas / (n25)
+-- Equipas / (n25)
+classificacaoEquipas :: [Equipa] -> [Resultado] -> [(Equipa, Int)]
+classificacaoEquipas equipas resultados =
+    map (\(e, pontos, _) -> (e, pontos)) $
+        sortOn (\(_, pontos, desempate) ->
+            (negate pontos, map negate desempate)) $
+                map (\e ->
+                    let resultadosEquipa =
+                            filter (\r ->
+                                pilotoResultado r `elem` pilotosEquipa e
+                                ) resultados
+                    in
+                        (e,
+                         sum (map (\pid ->
+                             obterPontos pid resultados
+                             ) (pilotosEquipa e)),
+                         criterioDesempate resultadosEquipa)
+                    ) equipas
 
 
