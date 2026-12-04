@@ -22,7 +22,9 @@ O sistema permite representar pilotos, equipas, corridas e resultados, bem como 
 
 - Registration.hs - Contém as funções de registo de pilotos, equipas, corridas e resultados, tal como a sua validação.
 
-- Display.hs      - Contém as funções responsáveis pela apresentação de informações, resultados, estatísticas e classificações no terminal, além de apresentar várias informações de forma mais organizada, já facilita o trabalho para a etapa final
+- DisplayDom.hs   - apresentação de informação do domínio.
+
+- DisplayReg.hs   - apresentação dos resultados dos registos.
 
 
 ------------------------------------------------------------------------------------------
@@ -124,14 +126,16 @@ Alguns exemplos:
 
  5. Registo de elementos:
 
-Piloto:
+6. 4. Registo de elementos:
 
+Piloto:
+   
     mostrarRegistoPiloto (registarPiloto (Piloto 23 "Novo Piloto" "Portugal" 99) pilotosTeste)
 
 
 Equipa:
-   
-    mostrarRegistoEquipa (registarEquipa (Equipa 12 "Nova Equipa" "Portugal" []) pilotosTeste equipasTeste)
+
+    mostrarRegistoEquipa (registarEquipa (Equipa 12 "Nova Equipa" "Portugal" [23,24]) (pilotosTeste ++ [Piloto 23 "Novo Piloto" "Portugal" 99, Piloto 24 "Outro Piloto" "Portugal" 98]) equipasTeste)
 
 
 Corrida:
@@ -140,6 +144,68 @@ Corrida:
 
 
 Resultado:
-
+  
     mostrarRegistoResultado (registarResultado (Resultado 23 1 23 0 Terminou)(pilotosTeste ++ [Piloto 23 "Novo Piloto" "Portugal" 99])corridasTeste resultadosTeste)
+
+
+------------------------------------------------------------------------------------------
+
+7. Testes Limite - Aqui Estão alguns testes rápidos e explicados de alguns casos limite.
+
+Teste 1 — Consultar um piloto inexistente:
+   
+    mostrarResultadosPiloto 999 corridasTeste resultadosTeste
+
+
+Teste 2 — Pontos de um piloto sem resultados:
+   
+    mostrarPontosPiloto 1 pilotosTeste []
+
+
+Teste 3 — Estatísticas de um piloto sem resultados:
+   
+    mostrarEstatisticasPiloto 1 pilotosTeste []
+
+
+Teste 4 — Classificação sem resultados:
+   
+    mostrarClassificacaoPilotos pilotosTeste []
+
+
+Teste 5 — Calendário vazio:
+  
+    mostrarCalendario []
+
+
+
+------------------------------------------------------------------------------------------
+
+8. Testes de Erro - Aqui estão alguns testes rápidos e explícitos de alguns casos de erro.
+
+Teste 1 — Registar um piloto com ID duplicado:
+   
+    mostrarRegistoPiloto(registarPiloto (Piloto 1 "Novo Piloto" "Portugal" 99) pilotosTeste)
+
+
+Teste 2 — Registar um piloto com nome duplicado:
+   
+    mostrarRegistoPiloto(registarPiloto (Piloto 23 "Lando Norris" "Portugal" 99) pilotosTeste)
+
+
+Teste 3 — Registar uma equipa com apenas um piloto:
+   
+    mostrarRegistoEquipa(registarEquipa (Equipa 12 "Nova Equipa" "Portugal" [1]) pilotosTeste equipasTeste)
+
+
+Teste 4 — Registar uma corrida num circuito já utilizado:
+    
+    mostrarRegistoCorrida(registarCorrida (Corrida 7 "Grande Premio Alternativo" "Albert Park" "Portugal" 7) corridasTeste)
+
+
+Teste 5 — Registar um resultado numa posição já ocupada:
+    
+    mostrarRegistoResultado(registarResultado (Resultado 23 1 1 25 Terminou)(pilotosTeste ++ [Piloto 23 "Novo Piloto" "Portugal" 99])corridasTeste resultadosTeste)
+
+
+
 
